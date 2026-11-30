@@ -52,4 +52,32 @@
       m.setAttribute('aria-expanded', String(n.classList.toggle('open')));
     });
   }
+
+  var revealTargets = document.querySelectorAll('main > section, main.doc');
+
+  if (
+    revealTargets.length &&
+    'IntersectionObserver' in window &&
+    window.matchMedia &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    var revealObserver = new IntersectionObserver(
+      function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    revealTargets.forEach(function (target) {
+      target.setAttribute('data-reveal', '');
+      revealObserver.observe(target);
+    });
+
+    document.documentElement.classList.add('motion-ready');
+  }
 })();
